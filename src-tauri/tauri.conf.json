@@ -33,7 +33,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://github.com/danielucas/writing-desk/releases/latest/download/latest.json"],
-      "pubkey": ""
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM3ODcyRTdFQkY0NEE3NjEKUldSaHAwUy9maTZIeHdSeGZzdEF6T2dHR1hBQXlveW1RVDNKUXQ5c3l3MXdreHRZVkNiVk4yZ3AK"
     }
   },
   "bundle": {
