@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+*.log
+.DS_Store
+*.tsbuildinfo
+
+# Tauri
+src-tauri/target
+src-tauri/gen/schemas
+
+# Never commit writing
+*.sqlite
+*.sqlite-*

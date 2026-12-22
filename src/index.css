@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* Writing Desk: warm paper, brown-black ink, desk-leather green. Titles in Newsreader, everything else in Figtree. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fcfaf6, #211f1b);
+  --side: light-dark(#f4f0e8, #1a1815);
+  --raised: light-dark(#fffefb, #2b2824);
+  --ink: light-dark(#2b2621, #ece5d9);
+  --ink-2: light-dark(#5e564c, #bdb4a6);
+  --ink-3: light-dark(#7a7166, #978e81);
+  --line: light-dark(#e8e1d5, #38342e);
+  --hover: light-dark(rgb(84 62 34 / 0.065), rgb(255 240 215 / 0.065));
+  --press: light-dark(rgb(84 62 34 / 0.11), rgb(255 240 215 / 0.11));
+  --accent: light-dark(#41634f, #98bfa7);
+  --accent-ink: light-dark(#fdfbf6, #1b241e);
+  --accent-soft: light-dark(#e2eae1, #2d3a32);
+  --danger: light-dark(#a5402d, #e59380);
+  --amber: light-dark(#f8e9bf, #4a3f24);
+  --amber-strong: light-dark(#eccb74, #7b6630);
+  --plum: light-dark(#8b5670, #d3a3ba);
+  --plum-soft: light-dark(#f2e5eb, #42313a);
+  --shadow: 0 1px 2px rgb(60 42 20 / 0.06), 0 12px 32px -8px rgb(60 42 20 / 0.18);
+}
+
+@theme inline {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  --color-paper: var(--paper);
+  --color-side: var(--side);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-amber: var(--amber);
+  --color-amber-strong: var(--amber-strong);
+  --color-plum: var(--plum);
+  --color-plum-soft: var(--plum-soft);
+  --shadow-float: var(--shadow);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font: 400 14px/1.45 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden; overscroll-behavior: none;
+    user-select: none; cursor: default;
+  }
+  :focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 55%, transparent); outline-offset: 1px; }
+  input:focus-visible, textarea:focus-visible, .ProseMirror:focus-visible { outline: none; }
+  input, textarea, .ProseMirror, .selectable { user-select: text; cursor: text; }
+  ::selection { background: light-dark(#d5e2d6, #41564a); }
+  ::placeholder { color: var(--ink-3); opacity: 0.8; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--press); border-radius: 9px; border: 3px solid transparent; background-clip: padding-box; }
+}
+
+/* ── the page ── */
+
+.page { font-size: var(--size); --measure: 34em; }
+.page-column { width: 100%; max-width: calc(var(--measure) + 4rem); margin-inline: auto; padding-inline: 2rem; }
+.page-title {
+  font-family: var(--font-serif); font-weight: 500; font-size: 2.2em; line-height: 1.14; letter-spacing: -0.018em;
+  text-wrap: balance; width: 100%; resize: none; field-sizing: content; background: none; display: block;
+}
+
+.prose { line-height: 1.68; counter-reset: footnote; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 0.85em; }
+.prose h1, .prose h2, .prose h3 { font-family: var(--font-serif); font-weight: 560; line-height: 1.22; letter-spacing: -0.012em; text-wrap: balance; }
+.prose h1 { font-size: 1.7em; }
+.prose h2 { font-size: 1.38em; }
+.prose h3 { font-size: 1.14em; }
+.prose > * + :is(h1, h2, h3) { margin-top: 1.5em; }
+.prose > :is(h1, h2, h3) + * { margin-top: 0.45em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose :is(ul, ol) { padding-left: 1.5em; }
+.prose li + li { margin-top: 0.3em; }
+.prose li::marker { color: var(--ink-3); }
+.prose li > :is(ul, ol) { margin-top: 0.3em; }
+.prose blockquote { padding-left: 1.1em; border-left: 2px solid var(--amber-strong); color: var(--ink-2); }
+.prose blockquote > * + * { margin-top: 0.7em; }
+.prose hr { border: 0; text-align: center; margin-block: 1.8em; height: 1em; line-height: 1; cursor: default; }
+.prose hr::before { content: "∗  ∗  ∗"; white-space: pre; color: var(--ink-3); }
+.prose hr.ProseMirror-selectednode::before { color: var(--accent); }
+.prose a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.prose strong { font-weight: 680; }
+
+.prose figure { margin-block: 1.6em; }
+.prose figure img { display: block; max-width: 100%; max-height: 80vh; margin-inline: auto; border-radius: 6px; cursor: default; }
+.prose figure.is-selected img { outline: 2px solid var(--accent); outline-offset: 3px; }
+.prose figcaption { margin-top: 0.7em; font-size: 0.8em; line-height: 1.5; text-align: center; color: var(--ink-2); position: relative; }
+.prose figcaption.is-empty::before { content: attr(data-placeholder); color: var(--ink-3); position: absolute; inset-inline: 0; pointer-events: none; }
+
+.footnote-ref { counter-increment: footnote; cursor: pointer; font-size: 0.68em; font-weight: 650; line-height: 0; padding-inline: 0.12em; color: var(--accent); }
+.footnote-ref::after { content: counter(footnote); }
+.footnote-ref:is(:hover, .ProseMirror-selectednode) { background: var(--accent-soft); border-radius: 3px; }
+
+.prose .is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--ink-3); pointer-events: none; }
+.ProseMirror { outline: none; white-space: pre-wrap; }
+.ProseMirror-gapcursor { display: none; position: relative; }
+.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+.ProseMirror-gapcursor::after { content: ""; position: absolute; top: -2px; width: 20px; border-top: 1px solid var(--ink); }
+
+/* Comment and workshop highlights are switched on per id by <AnchorStyles>, so finished ones simply fade. */
+.prose [data-comment-id], .prose [data-workshop-id] { transition: background-color 0.2s; }
+.draft-highlight { background: var(--amber-strong); border-radius: 2px; }
+figure.draft-highlight { background: none; }
+figure.draft-highlight img { outline: 3px solid var(--amber-strong); outline-offset: 3px; }
+
+/* ── diff ── */
+.diff ins { background: var(--accent-soft); color: var(--accent); text-decoration: none; border-radius: 3px; padding-inline: 1px; }
+.diff del { color: var(--danger); text-decoration-thickness: 1px; opacity: 0.85; }
+
+/* ── motion ── */
+@keyframes rise { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
+@keyframes fade { from { opacity: 0; } }
+.rise { animation: rise 0.14s ease-out; }
+.fade { animation: fade 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
