@@ -11,7 +11,7 @@ import { Button, field, IconButton } from "@/components/ui";
 import { api } from "@/lib/backend";
 import { cn, message } from "@/lib/utils";
 import { openExternal } from "@/lib/windows";
-import { toast } from "@/store";
+import { toast, useDesk } from "@/store";
 import { footnotes, type FootnoteEntry } from "./anchors";
 import { extensions } from "./extensions";
 import { focusText } from "./focus";
@@ -54,12 +54,14 @@ export function Surface(props: SurfaceProps) {
   const [note, setNote] = useState<{ id: string; editing: boolean } | null>(null);
   const [link, setLink] = useState(false);
 
+  const spelling = useDesk((s) => s.prefs.spelling);
+
   const editor = useEditor({
     extensions: extensions(props.placeholder),
     content: JSON.parse(props.content),
     autofocus: props.autoFocus ? "end" : false,
     editorProps: {
-      attributes: { class: "prose", spellcheck: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Text" },
+      attributes: { class: "prose", spellcheck: String(spelling), role: "textbox", "aria-multiline": "true", "aria-label": "Text" },
       handleScrollToSelection: () => latest.current.holdScroll ?? false,
       handlePaste: (_v, e) => {
         // Copied web text often carries an image rendition too; prefer the text.

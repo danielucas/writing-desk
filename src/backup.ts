@@ -13,7 +13,7 @@ export function watchBackup(): () => void {
   if (!isTauri) return () => undefined;
   const off = import("@tauri-apps/api/event").then(({ listen }) => listen<BackupStatus>("backup:status", ({ payload }) => {
     if (payload.error && !get().backup?.error) {
-      toast("Your writing isn't being backed up", { tone: "error", action: { label: "See why", run: () => set({ dialog: "backup" }) } });
+      toast("Your writing isn't being backed up", { tone: "error", action: { label: "See why", run: () => set({ settings: "backup" }) } });
     }
     set({ backup: payload });
   }));
@@ -51,7 +51,6 @@ export function snapshotDate(name: string): Date {
 
 export function restoreBackup(name: string, label: string): void {
   set({
-    dialog: null,
     confirm: {
       title: `Go back to ${label}?`,
       body: "Everything in your library is replaced with that backup, and the app restarts. A copy of the library as it is now is kept on this Mac first.",

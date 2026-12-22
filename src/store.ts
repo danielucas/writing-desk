@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { emit, on } from "@/lib/bus";
 import type { BackupStatus, Comment, DocMeta, Library, VersionMeta, Workshop } from "@/lib/backend";
 
 export type Scope = { type: "all" } | { type: "trash" } | { type: "folder"; id: string } | { type: "tag"; id: string };
@@ -8,7 +9,21 @@ export interface Confirm { title: string; body: string; action: string; run: () 
 
 export interface OpenDoc { id: string; title: string; content: string }
 
+/** Choices made in Settings. */
+export interface Prefs {
+  theme: "system" | "light" | "dark";
+  typeface: "sans" | "serif";
+  width: "narrow" | "medium" | "wide";
+  spelling: boolean;
+  wordCount: boolean;
+  /** Focus mode keeps the line being written in the middle of the window. */
+  centerLine: boolean;
+  autoUpdate: boolean;
+}
+export type SettingsPanel = "appearance" | "writing" | "backup" | "updates";
+
 interface State {
+  prefs: Prefs;
   library: Library;
   scope: Scope;
   query: string;
@@ -30,13 +45,18 @@ interface State {
   backup: BackupStatus | null;
   /** A newer version than this one. `progress` runs 0 to 1 while it downloads. */
   update: { version: string; notes: string; progress: number | null } | null;
-  dialog: "backup" | "update" | null;
+  /** The latest look for an update that someone asked for, or that worked. */
+  updateCheck: { busy: boolean; at: number | null; error: string | null };
+  settings: SettingsPanel | null;
   confirm: Confirm | null;
   toasts: Toast[];
 }
 
+/** Kept between launches, and in step across windows. */
+type Saved = Pick<State, "size" | "sidebar" | "prefs">;
 const PREFS = "writing-desk-prefs";
-const prefs = JSON.parse(localStorage.getItem(PREFS) ?? "{}") as Partial<Pick<State, "size" | "sidebar">>;
+const stored = (): Partial<Saved> => JSON.parse(localStorage.getItem(PREFS) ?? "{}");
+const saved = stored();
 
 export const useDesk = create<State>(() => ({
   library: { folders: [], tags: [], documents: [] },
@@ -52,25 +72,44 @@ export const useDesk = create<State>(() => ({
   panel: null,
   draft: null,
   activeComment: null,
-  sidebar: prefs.sidebar ?? true,
+  sidebar: saved.sidebar ?? true,
   focus: false,
-  size: prefs.size ?? { page: 18, focus: 22 },
+  size: saved.size ?? { page: 18, focus: 22 },
+  prefs: {
+    theme: "system", typeface: "sans", width: "medium", spelling: true, wordCount: true, centerLine: true, autoUpdate: true,
+    ...saved.prefs,
+  },
   feedback: false,
   backup: null,
   update: null,
-  dialog: null,
+  updateCheck: { busy: false, at: null, error: null },
+  settings: null,
   confirm: null,
   toasts: [],
 }));
 
+const me = crypto.randomUUID();
+let fromElsewhere = false;
 useDesk.subscribe((s, before) => {
-  if (s.size !== before.size || s.sidebar !== before.sidebar) {
-    localStorage.setItem(PREFS, JSON.stringify({ size: s.size, sidebar: s.sidebar }));
-  }
+  if (fromElsewhere) return;
+  // Only what changed here: another window may have changed the rest.
+  const changed: Partial<Saved> = {
+    ...(s.size !== before.size && { size: s.size }), ...(s.sidebar !== before.sidebar && { sidebar: s.sidebar }), ...(s.prefs !== before.prefs && { prefs: s.prefs }),
+  };
+  if (!Object.keys(changed).length) return;
+  localStorage.setItem(PREFS, JSON.stringify({ ...stored(), ...changed }));
+  void emit("prefs:changed", { from: me, changed });
+});
+on("prefs:changed", ({ from, changed }) => {
+  if (from === me) return;
+  fromElsewhere = true;
+  useDesk.setState(changed);
+  fromElsewhere = false;
 });
 
 export const set = useDesk.setState;
 export const get = useDesk.getState;
+export const setPref = <K extends keyof Prefs>(key: K, value: Prefs[K]) => set((s) => ({ prefs: { ...s.prefs, [key]: value } }));
 
 let toastId = 0;
 export function toast(text: string, extra: Partial<Toast> = {}): void {

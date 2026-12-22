@@ -11,8 +11,7 @@ import { AnchorStyles } from "@/components/AnchorStyles";
 import { DocumentView } from "@/components/DocumentView";
 import { LibraryView } from "@/components/LibraryView";
 import { ConfirmDialog, FeedbackDialog, Toasts } from "@/components/Overlays";
-import { BackupDialog } from "@/components/BackupDialog";
-import { UpdateDialog } from "@/components/UpdateDialog";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { watchBackup } from "@/backup";
 import { checkForUpdate, watchForUpdates } from "@/updates";
 import { Sidebar } from "@/components/Sidebar";
@@ -30,7 +29,8 @@ const COMMANDS: Record<Command, () => void> = {
   "zoom-out": () => zoom(-1),
   "zoom-reset": () => zoom(null),
   feedback: () => set({ feedback: true }),
-  backup: () => set({ dialog: "backup" }),
+  settings: () => set((s) => ({ settings: s.settings ?? "appearance" })),
+  backup: () => set({ settings: "backup" }),
   update: () => void checkForUpdate(),
 };
 
@@ -82,8 +82,7 @@ export function App() {
       {doc ? <DocumentView /> : <LibraryView />}
       <AnchorStyles />
       <FeedbackDialog place={focus ? "Focus mode" : doc ? "Editor" : "Library"} />
-      <BackupDialog />
-      <UpdateDialog />
+      <SettingsDialog />
       <ConfirmDialog />
       <Toasts />
     </div>

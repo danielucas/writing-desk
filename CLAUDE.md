@@ -16,6 +16,8 @@ macOS writing app. React 19 + TypeScript + Tailwind 4 + TipTap 3 in Tauri 2, wit
 | `src/lib/backend/` | `Backend` interface. `tauri.ts` is real, `browser.ts` is a localStorage stand-in for `pnpm dev` |
 | `src-tauri/src/db.rs` | Schema and queries, tested |
 | `src-tauri/src/backup.rs` | Snapshots, restore and thinning, tested. `markdown.rs` writes the readable copies |
+| `src/components/settings/` | The Settings window, one file per panel. `parts.tsx` has the rows they share |
+| `src/lib/look.ts` | Applies theme, typeface and line width to each window |
 | `src/backup.ts`, `src/updates.ts` | The main window's side of backup and in-app updates |
 | `src-tauri/src/feedback.rs` | Files issues through the `gh` CLI, so there's no token to store |
 
@@ -24,6 +26,7 @@ macOS writing app. React 19 + TypeScript + Tailwind 4 + TipTap 3 in Tauri 2, wit
 - **Only the main window changes a piece.** A workshop asks over `lib/bus.ts`; `mergeWorkshop` does the work, even for a piece that isn't open. That's why closing the main window only hides it.
 - **Anchors live in the document** (comment and workshop marks, `workshopId`/`commentId` attributes); their rows live in SQLite. Highlights are switched on per id by `AnchorStyles`, so stale anchors in old versions are harmless.
 - Opening, closing, merging and restoring go through `inTurn`. Saves go through `flush`. Don't write to a document outside those.
+- A new setting goes in `Prefs` in `store.ts`, with a default. Saving it and keeping open windows in step is automatic.
 - Use `focusText`, not TipTap's `.focus()`, when moving focus into the text: TipTap waits a frame, which loses keystrokes.
 - Shortcuts belong to the native menu (`lib.rs`) in the app and to `lib/commands.ts` in the browser. Add to both.
 - Debug builds use `…/com.daniel.writing-desk/dev`, never the real library.

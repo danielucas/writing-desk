@@ -192,6 +192,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let desk = SubmenuBuilder::new(app, "Writing Desk")
         .about(None)
         .separator()
+        .item(&item("settings", "Settings…", Some("CmdOrCtrl+,"))?)
         .item(&item("update", "Check for Updates…", None)?)
         .item(&item("feedback", "Log a Bug or Idea…", Some("CmdOrCtrl+Shift+B"))?)
         .separator()
@@ -260,6 +261,12 @@ fn on_menu(app: &AppHandle, id: &str) {
             }
             app.exit(0);
         });
+        return;
+    }
+    // These open in the main window, even from a workshop.
+    if ["settings", "backup", "update"].contains(&id) {
+        show_main(app);
+        let _ = app.emit_to(EventTarget::webview_window("main"), "menu", id);
         return;
     }
     let focused = app.webview_windows().into_values().find(|w| w.is_focused().unwrap_or(false));

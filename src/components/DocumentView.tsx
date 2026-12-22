@@ -20,11 +20,12 @@ import { ReadOnly } from "./ReadOnly";
 import { Button, IconButton, Menu, MenuContent, MenuTrigger } from "./ui";
 
 export function DocumentView() {
-  const { doc, focus, size, panel, preview } = useDesk();
+  const { doc, focus, size, panel, preview, prefs } = useDesk();
   const [editor, setLocal] = useState<Editor | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const px = focus ? size.focus : size.page;
-  useTypewriter(editor, scroller, focus, px);
+  const centered = focus && prefs.centerLine;
+  useTypewriter(editor, scroller, centered, px);
   const meta = useDesk((s) => s.library.documents.find((d) => d.id === s.doc?.id));
   if (!doc) return null;
 
@@ -40,16 +41,16 @@ export function DocumentView() {
             className={cn("page min-h-0 flex-1 overflow-y-auto", preview && "hidden")}
           >
             {/* In focus mode half a window of space above and below lets even the first and last lines sit in the middle. */}
-            <div className={cn("page-column", focus ? "pt-[38vh] pb-[55vh]" : "pt-10 pb-[40vh]")}>
+            <div className={cn("page-column", centered ? "pt-[38vh] pb-[55vh]" : focus ? "pt-[16vh] pb-[40vh]" : "pt-10 pb-[40vh]")}>
               <textarea
-                key={doc.id} aria-label="Title" placeholder="Untitled" rows={1} spellCheck className="page-title" value={doc.title} autoFocus={!doc.title && !meta?.wordCount}
+                key={doc.id} aria-label="Title" placeholder="Untitled" rows={1} spellCheck={prefs.spelling} className="page-title" value={doc.title} autoFocus={!doc.title && !meta?.wordCount}
                 onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
                 onKeyDown={(e) => { if ((e.key === "Enter" && !e.nativeEvent.isComposing) || e.key === "ArrowDown") { e.preventDefault(); focusText(editor, "start"); } }}
               />
               {!focus && meta && <div className="mt-4 h-6"><TagRow doc={meta} /></div>}
               <div className="mt-[1.6em]">
                 <Surface
-                  key={doc.id} content={doc.content} placeholder="Start writing" holdScroll={focus}
+                  key={doc.id} content={doc.content} placeholder="Start writing" holdScroll={centered}
                   onReady={(e) => { setLocal(e); setEditor(e); }} onChange={touch} onComment={startComment} onWorkshop={() => void startWorkshop()}
                   onAnchorClick={({ comment, workshop }) => {
                     const s = useDesk.getState();
@@ -77,7 +78,7 @@ const PANELS: Record<Panel, { label: string; icon: typeof History }> = {
 const closePanel = () => set({ panel: null, preview: null, activeComment: null });
 
 function Header({ editor }: { editor: Editor | null }) {
-  const { sidebar, panel, save, scope, library, comments, workshops, doc } = useDesk();
+  const { prefs, sidebar, panel, save, scope, library, comments, workshops, doc } = useDesk();
   const meta = library.documents.find((d) => d.id === doc?.id);
   const folder = library.folders.find((f) => f.id === meta?.folderId);
   const counts: Record<Panel, number> = {
@@ -96,7 +97,7 @@ function Header({ editor }: { editor: Editor | null }) {
       <span className="min-w-0 truncate px-2 text-[13px] text-ink-3">{titleOf(doc?.title ?? "")}</span>
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         <span role="status" className={cn("mr-3 text-[12.5px] text-ink-3 tabular-nums", save === "error" && "font-medium text-danger")}>
-          {save === "error" ? "Not saved" : editor && <Words editor={editor} />}
+          {save === "error" ? "Not saved" : editor && prefs.wordCount && <Words editor={editor} />}
         </span>
         <IconButton label="Focus" keys="⌘⇧F" onClick={() => setFocus(true)}><SunDim /></IconButton>
         {(Object.keys(PANELS) as Panel[]).map((p) => {
@@ -145,6 +146,7 @@ function SidePanel({ panel }: { panel: Panel }) {
 
 /** Controls that stay out of sight until the mouse moves. */
 function FocusBar({ editor, px }: { editor: Editor; px: number }) {
+  const wordCount = useDesk((s) => s.prefs.wordCount);
   const [shown, setShown] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
@@ -163,8 +165,12 @@ function FocusBar({ editor, px }: { editor: Editor; px: number }) {
         <button type="button" className="h-8 w-12 rounded-lg text-[13px] text-ink-2 tabular-nums hover:bg-hover" aria-label={`Text size ${px}, reset`} onClick={() => zoom(null)}>{px}</button>
         <IconButton label="Larger text" keys="⌘+" tipSide="top" onClick={() => zoom(1)}><Plus /></IconButton>
         <span className="mx-1 h-5 w-px bg-line" />
-        <span className="px-2 text-[13px] text-ink-3 tabular-nums"><Words editor={editor} /></span>
-        <span className="mx-1 h-5 w-px bg-line" />
+        {wordCount && (
+          <>
+            <span className="px-2 text-[13px] text-ink-3 tabular-nums"><Words editor={editor} /></span>
+            <span className="mx-1 h-5 w-px bg-line" />
+          </>
+        )}
         <IconButton label="Full screen" tipSide="top" onClick={() => void toggleFullscreen()}><Maximize /></IconButton>
         <Button onClick={() => setFocus(false)}><Shrink /> Done</Button>
       </div>

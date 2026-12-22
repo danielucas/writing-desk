@@ -6,6 +6,7 @@
   --paper: light-dark(#fcfaf6, #211f1b);
   --side: light-dark(#f4f0e8, #1a1815);
   --raised: light-dark(#fffefb, #2b2824);
+  --picked: light-dark(#fffefb, #4a443b);
   --ink: light-dark(#2b2621, #ece5d9);
   --ink-2: light-dark(#5e564c, #bdb4a6);
   --ink-3: light-dark(#7a7166, #978e81);
@@ -29,6 +30,7 @@
   --color-paper: var(--paper);
   --color-side: var(--side);
   --color-raised: var(--raised);
+  --color-picked: var(--picked);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -68,6 +70,8 @@
 /* ── the page ── */
 
 .page { font-size: var(--size); --measure: 34em; }
+[data-width="narrow"] .page { --measure: 27em; }
+[data-width="wide"] .page { --measure: 44em; }
 .page-column { width: 100%; max-width: calc(var(--measure) + 4rem); margin-inline: auto; padding-inline: 2rem; }
 .page-title {
   font-family: var(--font-serif); font-weight: 500; font-size: 2.2em; line-height: 1.14; letter-spacing: -0.018em;
@@ -75,6 +79,8 @@
 }
 
 .prose { line-height: 1.68; counter-reset: footnote; overflow-wrap: break-word; }
+/* Newsreader is drawn smaller than Figtree. */
+[data-typeface="serif"] .prose { font-family: var(--font-serif); font-size: 1.08em; line-height: 1.58; }
 .prose > * + * { margin-top: 0.85em; }
 .prose h1, .prose h2, .prose h3 { font-family: var(--font-serif); font-weight: 560; line-height: 1.22; letter-spacing: -0.012em; text-wrap: balance; }
 .prose h1 { font-size: 1.7em; }
@@ -127,4 +133,5 @@ figure.draft-highlight img { outline: 3px solid var(--amber-strong); outline-off
 @keyframes fade { from { opacity: 0; } }
 .rise { animation: rise 0.14s ease-out; }
 .fade { animation: fade 0.18s ease-out; }
+[data-switching] * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

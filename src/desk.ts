@@ -440,13 +440,11 @@ export const discardWorkshop = (id: string) => inTurn(async () => {
 /* ── view ── */
 
 export const SIZES = { min: 14, max: 44, page: 18, focus: 22 };
-export function zoom(by: number | null): void {
-  set((s) => {
-    const key = s.focus ? "focus" : "page";
-    const next = by === null ? SIZES[key] : Math.min(SIZES.max, Math.max(SIZES.min, s.size[key] + by));
-    return { size: { ...s.size, [key]: next } };
-  });
+/** Null goes back to the default. */
+export function resize(key: "page" | "focus", by: number | null): void {
+  set((s) => ({ size: { ...s.size, [key]: by === null ? SIZES[key] : Math.min(SIZES.max, Math.max(SIZES.min, s.size[key] + by)) } }));
 }
+export const zoom = (by: number | null) => resize(get().focus ? "focus" : "page", by);
 
 export function setFocus(on: boolean): void {
   if (on && !get().doc) return toast("Open a piece first to focus on it");

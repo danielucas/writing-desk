@@ -12,6 +12,8 @@ export interface BusEvents {
   "workshop:changed": { id: string };
   /** Main → workshops: save now, the app is about to restart. */
   "app:save": null;
+  /** Any window → the others: a preference changed. */
+  "prefs:changed": { from: string; changed: object };
 }
 
 const channel = isTauri ? null : new BroadcastChannel("writing-desk");

@@ -106,7 +106,7 @@ function Bench({ w }: { w: Workshop }) {
         <div role="tablist" className="flex rounded-lg bg-hover p-0.5">
           {(["write", "compare"] as const).map((v) => (
             <button
-              key={v} type="button" role="tab" aria-selected={view === v} className={cn("h-7 rounded-md px-3 text-[13px] font-medium text-ink-2 capitalize", view === v && "bg-raised text-ink shadow-sm")}
+              key={v} type="button" role="tab" aria-selected={view === v} className={cn("h-7 rounded-md px-3 text-[13px] font-medium text-ink-2 capitalize", view === v && "bg-picked text-ink shadow-sm")}
               onClick={() => { if (editor) setNow(JSON.stringify(editor.getJSON())); setView(v); }}
             >{v}</button>
           ))}

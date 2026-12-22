@@ -14,13 +14,15 @@ A personal Mac app for writing.
 
 `~/Library/Application Support/com.daniel.writing-desk/`: `writing.sqlite` and an `images` folder. Nothing leaves the Mac unless you turn on backup.
 
-**Backup** (File → Backup…) keeps copies in a folder you pick, such as one in Dropbox. It runs within ten minutes of a change and when you quit. In that folder:
+**Settings** (⌘,) has the theme, typeface, text size, spelling, focus mode, backup, and updates with their release notes.
+
+**Backup** (in Settings, or File → Backup…) keeps copies in a folder you pick, such as one in Dropbox. It runs within ten minutes of a change and when you quit. In that folder:
 
 - `snapshots/`: the whole library, one file an hour. After a day only the last of each day is kept, and after 30 days the last of each month.
 - `images/`: every image. None are ever removed.
 - `Markdown/`: each piece as a readable file, in your folders. Changes made to these files don't come back into the app.
 
-To go back to a snapshot, use the same window. The library it replaces is kept on the Mac as `before-restore-….sqlite`, next to `writing.sqlite`. On a new Mac, choose the same backup folder, then restore.
+To go back to a snapshot, use the same panel. The library it replaces is kept on the Mac as `before-restore-….sqlite`, next to `writing.sqlite`. On a new Mac, choose the same backup folder, then restore.
 
 ## Working on it
 

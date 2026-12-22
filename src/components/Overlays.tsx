@@ -67,7 +67,7 @@ export function FeedbackDialog({ place }: { place: string }) {
           {KINDS.map(({ kind: k, label, icon: Icon }) => (
             <button
               key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-              className={cn("flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium text-ink-2", kind === k && "bg-raised text-ink shadow-sm")}
+              className={cn("flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium text-ink-2", kind === k && "bg-picked text-ink shadow-sm")}
             >
               <Icon className="size-4 stroke-[1.75]" /> {label}
             </button>

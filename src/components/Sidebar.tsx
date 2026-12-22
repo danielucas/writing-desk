@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ChevronRight, CloudAlert, CloudCheck, CloudUpload, Folder as FolderIcon, FolderPlus, Lightbulb, Library as LibraryIcon, MoreHorizontal, Palette, Pencil, Plus, SquarePen, Trash2 } from "lucide-react";
+import { ArrowDownToLine, ChevronRight, CloudAlert, CloudCheck, CloudUpload, Folder as FolderIcon, FolderPlus, Lightbulb, Library as LibraryIcon, MoreHorizontal, Palette, Pencil, Plus, Settings, SquarePen, Trash2 } from "lucide-react";
 import { useState, type DragEvent, type ReactNode } from "react";
 import { deleteFolder, deleteTag, moveDocument, newDocument, saveFolder, saveTag, showScope, tagDocument, wouldLoop } from "@/desk";
 import type { Folder } from "@/lib/backend";
@@ -118,15 +118,16 @@ export function Sidebar() {
         {!tags.length && !editing && <Hint>Tags cut across folders, like “draft” or “for Ana”.</Hint>}
       </div>
       <div className="space-y-px border-t border-line p-2">
-        {update && <Row label={`Update to ${update.version}`} icon={<ArrowDownToLine className="text-accent!" />} onClick={() => set({ dialog: "update" })} />}
+        {update && <Row label={`Update to ${update.version}`} icon={<ArrowDownToLine className="text-accent!" />} onClick={() => set({ settings: "updates" })} />}
         <Row on={active({ type: "trash" })} quiet={inDoc} label="Trash" count={trashed} icon={<Trash2 />} onClick={() => void showScope({ type: "trash" })} />
         <Row label="Log a bug or idea" icon={<Lightbulb />} onClick={() => set({ feedback: true })} />
         {backup && (
           <Row
             label={backup.error ? "Backup isn't working" : !backup.folder ? "Set up backup" : backup.lastAt ? `Backed up ${when(backup.lastAt)}` : "Backup is on"}
-            icon={backup.error ? <CloudAlert className="text-danger!" /> : backup.folder ? <CloudCheck /> : <CloudUpload />} onClick={() => set({ dialog: "backup" })}
+            icon={backup.error ? <CloudAlert className="text-danger!" /> : backup.folder ? <CloudCheck /> : <CloudUpload />} onClick={() => set({ settings: "backup" })}
           />
         )}
+        <Row label="Settings" icon={<Settings />} onClick={() => set({ settings: "appearance" })} />
       </div>
     </nav>
   );

@@ -3,10 +3,10 @@ import { isTauri } from "./env";
 
 export type Command =
   | "new" | "search" | "save-version" | "footnote" | "comment" | "workshop"
-  | "focus" | "sidebar" | "zoom-in" | "zoom-out" | "zoom-reset" | "feedback" | "backup" | "update";
+  | "focus" | "sidebar" | "zoom-in" | "zoom-out" | "zoom-reset" | "feedback" | "settings" | "backup" | "update";
 
 const KEYS: Record<string, Command> = {
-  k: "search", s: "save-version", "\\": "sidebar", "=": "zoom-in", "-": "zoom-out", "0": "zoom-reset",
+  k: "search", s: "save-version", "\\": "sidebar", "=": "zoom-in", "-": "zoom-out", "0": "zoom-reset", ",": "settings",
   "shift+n": "footnote", "shift+m": "comment", "shift+e": "workshop", "shift+f": "focus", "shift+b": "feedback",
 };
 
